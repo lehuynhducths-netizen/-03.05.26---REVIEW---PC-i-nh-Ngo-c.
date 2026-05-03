@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>[03.05.26] - REVIEW - PC Đình Ngọc</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #6366f1;
+            --success: #10b981;
+            --success-bg: #dcfce7;
+            --error: #ef4444;
+            --error-bg: #fee2e2;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --disabled: #cbd5e1;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            margin: 0;
+            padding: env(safe-area-inset-top) 15px env(safe-area-inset-bottom) 15px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 20px auto;
+            background: var(--card);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed var(--border);
+        }
+
+        h1 { 
+            color: var(--primary); 
+            margin: 0; 
+            font-size: 22px; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+            line-height: 1.3;
+        }
+        
+        .unit-tag {
+            background: #eef2ff;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            color: var(--primary);
+            margin-top: 12px;
+            display: inline-block;
+            font-weight: 700;
+        }
+
+        .section-title {
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            margin: 30px 0 20px 0;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .question-card {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            position: relative;
+            background: white;
+        }
+
+        .question-text {
+            font-weight: 700;
+            font-size: 17px;
+            margin-bottom: 18px;
+            display: block;
+            color: #334155;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            user-select: none;
+        }
+
+        .option:hover:not(.locked) { 
+            border-color: var(--secondary);
+            background-color: #f8fafc;
+        }
+        
+        .option.correct-choice { 
+            background-color: var(--success) !important; 
+            color: white !important; 
+            border-color: var(--success) !important;
+        }
+
+        .option.wrong-choice { 
+            background-color: var(--error) !important; 
+            color: white !important; 
+            border-color: var(--error) !important;
+        }
+
+        .feedback-box {
+            margin-top: 18px;
+            padding: 18px;
+            border-radius: 12px;
+            display: none;
+            animation: slideIn 0.4s ease-out;
+            font-size: 14.5px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        @keyframes slideIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn {
+            padding: 18px;
+            font-size: 17px;
+            font-weight: 700;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            -webkit-appearance: none;
+        }
+
+        .btn-submit { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; 
+            margin-top: 30px; 
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-submit:disabled {
+            background: var(--disabled);
+            cursor: not-allowed;
+            box-shadow: none;
+            opacity: 0.8;
+        }
+
+        #result-screen { display: none; text-align: center; padding: 20px 0; }
+        
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: 10px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 30px auto;
+            background: white;
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.1);
+        }
+
+        .score-val { font-size: 48px; font-weight: 800; color: var(--primary); }
+        
+        .btn-copy { background: var(--success); color: white; margin-top: 20px; }
+        .btn-retry { background: #64748b; color: white; margin-top: 15px; }
+
+        .progress-bar-container {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(248, 250, 252, 0.95);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 0;
+            margin-bottom: 25px;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 6px;
+            display: block;
+            text-align: right;
+        }
+
+        .progress-bg {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .container { padding: 20px; border-radius: 0; margin: 0; width: 100%; }
+            h1 { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>[03.05.26] - REVIEW - PC Đình Ngọc</h1>
+        <div class="unit-tag">VOCABULARY & GRAMMAR (GLOBAL SUCCESS 5)</div>
+    </header>
+
+    <div class="progress-bar-container" id="progress-container">
+        <span class="progress-text" id="progress-label">Tiến độ: 0/40 câu</span>
+        <div class="progress-bg">
+            <div class="progress-fill" id="progress-bar"></div>
+        </div>
+    </div>
+
+    <div id="quiz-screen">
+        <div id="quiz-content"></div>
+        <button class="btn btn-submit" id="submit-btn" onclick="finishQuiz()" disabled>VUI LÒNG HOÀN THÀNH TẤT CẢ CÂU HỎI</button>
+    </div>
+
+    <div id="result-screen">
+        <h2 style="color: var(--primary); font-size: 24px;">HOÀN THÀNH XUẤT SẮC!</h2>
+        <div class="score-circle">
+            <div class="score-val" id="final-score">0/10</div>
+            <div style="font-size: 14px; color: #64748b; font-weight: 700;">ĐIỂM SỐ</div>
+        </div>
+        <p id="stats-msg" style="font-size: 18px; font-weight: 600; color: #334155;"></p>
+        <button class="btn btn-copy" onclick="copyResult()">🌟 SAO CHÉP THÀNH TÍCH</button>
+        <button class="btn btn-retry" onclick="location.reload()">🔄 LÀM LẠI BÀI TẬP</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        // PART 1: VOCABULARY
+        { q: "1. My sister is very ______; she always gets up early to finish all her homework.", options: ["talkative", "hard-working", "careless", "funny"], correct: 1, trans: "Chị tôi rất chăm chỉ; chị ấy luôn dậy sớm để hoàn thành bài tập.", exp: "Hard-working (adj) nghĩa là chăm chỉ. Dậy sớm làm bài tập là biểu hiện của sự chăm chỉ." },
+        { q: "2. To be a good leader, you need to have ______ in yourself.", options: ["confident", "confidence", "confidently", "confide"], correct: 1, trans: "Để trở thành một nhà lãnh đạo giỏi, bạn cần có sự tự tin vào bản thân.", exp: "Sau động từ 'have' ta cần một danh từ. Confidence (n) là sự tự tin." },
+        { q: "3. Don't be so ______! The bus will arrive in just five minutes.", options: ["patient", "impatience", "impatient", "helpfully"], correct: 2, trans: "Đừng mất kiên nhẫn thế! Xe buýt sẽ đến trong 5 phút nữa thôi.", exp: "Don't be + adj. Impatient (adj) là mất kiên nhẫn, trái nghĩa với patient." },
+        { q: "4. My best friend is a ______ person. I can tell him all my secrets.", options: ["reliable", "curious", "clever", "talkative"], correct: 0, trans: "Bạn thân tôi là một người đáng tin cậy. Tôi có thể kể mọi bí mật cho cậu ấy.", exp: "Reliable (adj) nghĩa là đáng tin cậy. Có thể tin tưởng kể bí mật." },
+        { q: "5. A ______ person likes to ask questions and learn about everything around them.", options: ["kind-hearted", "careful", "curious", "patient"], correct: 2, trans: "Một người tò mò thích đặt câu hỏi và tìm hiểu về mọi thứ xung quanh.", exp: "Curious (adj) nghĩa là tò mò, hay tìm tòi học hỏi." },
+        { q: "6. It was ______ of him to leave the door unlocked when he went out.", options: ["careful", "clever", "careless", "helpful"], correct: 2, trans: "Anh ấy thật bất cẩn khi để cửa không khóa lúc đi ra ngoài.", exp: "Careless (adj) là bất cẩn. Để cửa không khóa là hành động thiếu cẩn thận." },
+        { q: "7. I ______ my classmate to my parents at the school party yesterday.", options: ["introduced", "shared", "volunteered", "get on"], correct: 0, trans: "Tôi đã giới thiệu bạn cùng lớp với bố mẹ tại bữa tiệc trường hôm qua.", exp: "Introduce (v) là giới thiệu. Yesterday dùng thì quá khứ đơn (introduced)." },
+        { q: "8. She has a ______ soul; she always helps homeless animals.", options: ["kind-hearted", "talkative", "funny", "clever"], correct: 0, trans: "Cô ấy có một tâm hồn tốt bụng; cô ấy luôn giúp đỡ động vật vô gia cư.", exp: "Kind-hearted (adj) là tốt bụng, hay giúp đỡ người khác/động vật." },
+        { q: "9. I really ______ with my new roommate. We never have arguments.", options: ["get on well", "share well", "introduce well", "help well"], correct: 0, trans: "Tôi rất hòa thuận với người bạn cùng phòng mới. Chúng tôi chưa bao giờ cãi vã.", exp: "Get on well with (phr.v) là hòa thuận, có mối quan hệ tốt với ai." },
+        { q: "10. The ______ of the new book was so interesting that I bought it immediately.", options: ["introduce", "introductory", "introduction", "introduced"], correct: 2, trans: "Phần giới thiệu của cuốn sách mới thú vị đến nỗi tôi đã mua nó ngay lập tức.", exp: "Sau 'The' ta cần một danh từ. Introduction (n) là sự giới thiệu/lời giới thiệu." },
+        { q: "11. \"Can you ______ your umbrella with me? It's raining hard.\"", options: ["volunteer", "share", "help", "get"], correct: 1, trans: "\"Bạn có thể dùng chung ô với mình không? Trời đang mưa to quá.\"", exp: "Share (v) là chia sẻ, dùng chung cái gì đó với ai." },
+        { q: "12. He is so ______ that he can make everyone laugh even when they are sad.", options: ["funny", "patient", "hard-working", "careful"], correct: 0, trans: "Anh ấy hài hước đến mức có thể làm mọi người cười ngay cả khi họ đang buồn.", exp: "Funny (adj) là hài hước, gây cười." },
+        { q: "13. My teacher is very ______. She explains the lesson again and again until we understand.", options: ["talkative", "patient", "curious", "clever"], correct: 1, trans: "Cô giáo tôi rất kiên nhẫn. Cô giải thích bài đi giảng lại cho đến khi chúng tôi hiểu.", exp: "Patient (adj) là kiên nhẫn. Giảng lại nhiều lần là biểu hiện của sự kiên nhẫn." },
+        { q: "14. We need some ______ to clean up the park this Sunday.", options: ["volunteers", "introductions", "best friends", "confidence"], correct: 0, trans: "Chúng ta cần một vài tình nguyện viên để dọn dẹp công viên vào Chủ Nhật này.", exp: "Volunteer (n) là tình nguyện viên." },
+        { q: "15. You should be ______ when you use a knife to cut the fruit.", options: ["careful", "careless", "talkative", "funny"], correct: 0, trans: "Bạn nên cẩn thận khi dùng dao gọt hoa quả.", exp: "Careful (adj) là cẩn thận. Dùng dao sắc thì cần phải cẩn thận." },
+        { q: "16. Nam is very ______. He can solve difficult maths problems in a short time.", options: ["helpful", "clever", "patient", "reliable"], correct: 1, trans: "Nam rất thông minh. Cậu ấy có thể giải các bài toán khó trong thời gian ngắn.", exp: "Clever (adj) là thông minh, nhanh nhạy." },
+        { q: "17. Peter is too ______. He talks all the time in the library.", options: ["quiet", "talkative", "hard-working", "kind-hearted"], correct: 1, trans: "Peter quá hay nói. Cậu ấy nói chuyện suốt trong thư viện.", exp: "Talkative (adj) là hay nói, nói nhiều." },
+        { q: "18. My ______ is someone I can always rely on during difficult times.", options: ["volunteer", "best friend", "introduction", "confidence"], correct: 1, trans: "Bạn thân của tôi là người tôi luôn có thể tin cậy trong những lúc khó khăn.", exp: "Best friend (n.phr) là bạn thân." },
+        { q: "19. The library assistant was very ______ in helping me find the right book.", options: ["helpful", "help", "helpless", "helpfully"], correct: 0, trans: "Người trợ lý thư viện rất hay giúp đỡ khi tìm giúp tôi đúng cuốn sách cần thiết.", exp: "Helpful (adj) là hay giúp đỡ, có ích." },
+        { q: "20. Scientists are always ______ about how the world works.", options: ["curious", "hard-working", "reliable", "patient"], correct: 0, trans: "Các nhà khoa học luôn tò mò về cách thế giới vận hành.", exp: "Curious (adj) là tò mò, ham học hỏi khám phá." },
+
+        // PART 2: GRAMMAR
+        { q: "21. This is the first time I ______ this delicious traditional cake.", options: ["eat", "ate", "have eaten", "am eating"], correct: 2, trans: "Đây là lần đầu tiên tôi ăn món bánh truyền thống ngon như thế này.", exp: "Cấu trúc: This is the first time + S + have/has + V3/ed." },
+        { q: "22. My father ______ working as a doctor ten years ago.", options: ["has started", "started", "starts", "was starting"], correct: 1, trans: "Bố tôi đã bắt đầu làm bác sĩ cách đây 10 năm.", exp: "Dấu hiệu 'ten years ago' (cách đây 10 năm) chia thì quá khứ đơn (V2/ed)." },
+        { q: "23. It's a long time ______ we last went to the cinema together.", options: ["for", "since", "ago", "when"], correct: 1, trans: "Đã lâu rồi kể từ lần cuối chúng ta cùng đi xem phim.", exp: "Cấu trúc: It is + thời gian + since + S + (last) + V2/ed." },
+        { q: "24. \"How long ______ you ______ Nam?\" - \"Since we were in grade 1.\"", options: ["did/know", "do/know", "have/known", "are/knowing"], correct: 2, trans: "\"Bạn đã biết Nam được bao lâu rồi?\" - \"Từ khi chúng tôi học lớp 1.\"", exp: "Câu hỏi 'How long' dùng để hỏi khoảng thời gian kéo dài đến hiện tại (Hiện tại hoàn thành)." },
+        { q: "25. This exercise is ______ difficult for a primary student to finish in 5 minutes.", options: ["enough", "such", "so", "too"], correct: 3, trans: "Bài tập này quá khó để một học sinh tiểu học hoàn thành trong 5 phút.", exp: "Cấu trúc: Too + adj + (for sb) + to-V (Quá... để cho ai làm gì)." },
+        { q: "26. The ______ he studies, the ______ marks he gets.", options: ["harder/better", "hardest/best", "hard/good", "harder/good"], correct: 0, trans: "Cậu ấy càng học chăm chỉ, cậu ấy càng đạt điểm cao.", exp: "Cấu trúc so sánh kép: The + comparative + S + V, the + comparative + S + V." },
+        { q: "27. She isn't ______ to reach the top shelf of the bookcase.", options: ["enough tall", "tall enough", "too tall", "so tall"], correct: 1, trans: "Cô ấy không đủ cao để với tới ngăn trên cùng của kệ sách.", exp: "Cấu trúc: Adj + enough + to-V (Đủ... để làm gì)." },
+        { q: "28. ______ did you start learning English? - In 2020.", options: ["How long", "When", "Since when", "How often"], correct: 1, trans: "\"Bạn đã bắt đầu học tiếng Anh khi nào?\" - \"Vào năm 2020.\"", exp: "Câu trả lời là mốc thời gian trong quá khứ (In 2020) và động từ là 'start' (V2) nên dùng 'When'." },
+        { q: "29. It was ______ an interesting story that I read it twice.", options: ["so", "such", "very", "too"], correct: 1, trans: "Đó là một câu chuyện thú vị đến nỗi tôi đã đọc nó hai lần.", exp: "Cấu trúc: Such + (a/an) + adj + N + that... (Đến nỗi mà...)." },
+        { q: "30. The Nile River is ______ the Mekong River.", options: ["as long as", "longer so", "so long than", "as long than"], correct: 0, trans: "Sông Nile thì dài bằng (hoặc dài như) sông Mekong (trong ngữ cảnh so sánh bằng).", exp: "Cấu trúc so sánh bằng: as + adj + as." },
+        { q: "31. I ______ seen that movie before. It's brand new to me.", options: ["haven't", "has never", "have never", "didn't"], correct: 2, trans: "Tôi chưa bao giờ xem bộ phim đó trước đây. Nó hoàn toàn mới mẻ với tôi.", exp: "Hiện tại hoàn thành với 'never' và 'before' để diễn tả trải nghiệm chưa từng có." },
+        { q: "32. She has lived in this city ______ she was born.", options: ["for", "during", "since", "ago"], correct: 2, trans: "Cô ấy đã sống ở thành phố này từ khi cô ấy được sinh ra.", exp: "Since + mốc thời gian/mệnh đề quá khứ đơn." },
+        { q: "33. \"______ you ever ______ to Da Lat?\" - \"Yes, twice.\"", options: ["Did/be", "Have/been", "Were/be", "Do/be"], correct: 1, trans: "\"Bạn đã từng đến Đà Lạt chưa?\" - \"Rồi, hai lần rồi.\"", exp: "Have you ever been to...? dùng để hỏi về trải nghiệm đi đâu đó." },
+        { q: "34. The food was ______ salty that I couldn't eat it.", options: ["such", "too", "enough", "so"], correct: 3, trans: "Thức ăn mặn đến nỗi tôi không thể ăn được.", exp: "Cấu trúc: So + adj + that... (Quá... đến nỗi mà...)." },
+        { q: "35. Rewrite: I haven't met him for two years.", options: ["The last time I met him was two years ago.", "I started meeting him two years ago.", "It is two years since I have met him.", "I have met him since two years."], correct: 0, trans: "Đã 2 năm tôi chưa gặp anh ấy = Lần cuối cùng tôi gặp anh ấy là 2 năm trước.", exp: "S + haven't + V3 + for + time = The last time + S + V2 + was + time + ago." },
+        { q: "36. Rewrite: It's the first time she has used a computer.", options: ["She has used a computer before.", "She has never used a computer before.", "She used a computer for the first time ago.", "She hasn't used a computer for a long time."], correct: 1, trans: "Đây là lần đầu cô ấy dùng máy tính = Cô ấy chưa bao giờ dùng máy tính trước đây.", exp: "First time <=> Never... before." },
+        { q: "37. Rewrite: When did you begin playing the piano?", options: ["How long have you played the piano?", "How long did you play the piano?", "How long have you began playing the piano?", "When have you played the piano?"], correct: 0, trans: "Bạn bắt đầu chơi đàn khi nào? = Bạn đã chơi đàn được bao lâu rồi?", exp: "When did you start/begin + Ving? <=> How long have you + V3/ed?" },
+        { q: "38. Rewrite: He is so young that he can't drive a car.", options: ["He is enough young to drive a car.", "He isn't old enough to drive a car.", "He is such young that he can't drive a car.", "He is too old to drive a car."], correct: 1, trans: "Cậu ấy quá trẻ nên không lái xe được = Cậu ấy không đủ tuổi để lái xe.", exp: "So young... that can't = Not old enough to... (Trái nghĩa adj + enough)." },
+        { q: "39. The more ______ the city is, the more ______ I feel.", options: ["crowded/stressed", "crowd/stress", "crowded/stressful", "crowd/stressed"], correct: 0, trans: "Thành phố càng đông đúc, tôi càng cảm thấy căng thẳng.", exp: "The more + adj (dài). Crowded (đông đúc) và Stressed (căng thẳng - cảm xúc con người)." },
+        { q: "40. We ______ each other since we ______ volunteers at the summer camp.", options: ["have known/were", "knew/were", "have known/have been", "know/are"], correct: 0, trans: "Chúng tôi đã biết nhau kể từ khi chúng tôi là tình nguyện viên tại trại hè.", exp: "Mệnh đề trước 'since' chia Hiện tại hoàn thành, mệnh đề sau 'since' chia Quá khứ đơn." }
+    ];
+
+    let userAnswers = new Array(questions.length).fill(null);
+    const quizContent = document.getElementById('quiz-content');
+    const submitBtn = document.getElementById('submit-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const progressLabel = document.getElementById('progress-label');
+
+    function renderQuiz() {
+        // Part 1 Title
+        const hPart1 = document.createElement('div');
+        hPart1.className = 'section-title';
+        hPart1.innerText = "PART 1: VOCABULARY";
+        quizContent.appendChild(hPart1);
+
+        questions.forEach((item, idx) => {
+            if (idx === 20) {
+                const hPart2 = document.createElement('div');
+                hPart2.className = 'section-title';
+                hPart2.innerText = "PART 2: GRAMMAR";
+                quizContent.appendChild(hPart2);
+            }
+
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `card-${idx}`;
+            
+            const labels = ['A', 'B', 'C', 'D'];
+            const optionsHtml = item.options.map((opt, i) => `
+                <div class="option" onclick="selectOption(${idx}, ${i})" id="opt-${idx}-${i}">
+                    <span style="width:30px; font-weight:800;">${labels[i]}.</span> ${opt}
+                </div>
+            `).join('');
+
+            card.innerHTML = `
+                <span class="question-text">${item.q}</span>
+                <div class="options-grid">${optionsHtml}</div>
+                <div class="feedback-box" id="fb-${idx}"></div>
+            `;
+            quizContent.appendChild(card);
+        });
+    }
+
+    function updateProgress() {
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        const percent = (answeredCount / questions.length) * 100;
+        progressBar.style.width = `${percent}%`;
+        progressLabel.innerText = `Tiến độ: ${answeredCount}/${questions.length} câu`;
+
+        if (answeredCount === questions.length) {
+            submitBtn.disabled = false;
+            submitBtn.innerText = "NỘP BÀI VÀ XEM KẾT QUẢ";
+            submitBtn.style.background = "linear-gradient(135deg, #10b981, #059669)";
+        } else {
+            submitBtn.disabled = true;
+            submitBtn.innerText = `HOÀN THÀNH TẤT CẢ ĐỂ NỘP BÀI (${answeredCount}/40)`;
+        }
+    }
+
+    window.selectOption = (qIdx, oIdx) => {
+        const card = document.getElementById(`card-${qIdx}`);
+        if (card.classList.contains('answered')) return;
+
+        userAnswers[qIdx] = oIdx;
+        const correctIdx = questions[qIdx].correct;
+        const isCorrect = (oIdx === correctIdx);
+        
+        card.classList.add('answered');
+        const options = card.querySelectorAll('.option');
+        options.forEach((opt, i) => {
+            opt.classList.add('locked');
+            if (i === correctIdx) opt.classList.add('correct-choice');
+            else if (i === oIdx && !isCorrect) opt.classList.add('wrong-choice');
+        });
+
+        // Nền đổi màu theo đúng/sai
+        card.style.backgroundColor = isCorrect ? 'var(--success-bg)' : 'var(--error-bg)';
+        card.style.borderColor = isCorrect ? 'var(--success)' : 'var(--error)';
+
+        const fb = document.getElementById(`fb-${qIdx}`);
+        fb.style.display = 'block';
+        fb.style.backgroundColor = 'white';
+        fb.innerHTML = `
+            <div style="font-weight:800; color:${isCorrect ? 'var(--success)' : 'var(--error)'}; margin-bottom:8px; font-size: 16px;">
+                ${isCorrect ? '✨ CHÍNH XÁC!' : '🔴 CHƯA ĐÚNG RỒI!'}
+            </div>
+            <div style="margin-bottom:8px;"><strong>Dịch:</strong> ${questions[qIdx].trans}</div>
+            <div style="line-height: 1.4;"><strong>Giải thích:</strong> ${questions[qIdx].exp}</div>
+        `;
+
+        if (isCorrect) {
+            confetti({
+                particleCount: 40,
+                spread: 70,
+                origin: { y: 0.7 },
+                colors: ['#10b981', '#4f46e5', '#6366f1']
+            });
+        }
+
+        updateProgress();
+    };
+
+    function finishQuiz() {
+        let correctCount = 0;
+        userAnswers.forEach((ans, i) => {
+            if (ans === questions[i].correct) correctCount++;
+        });
+
+        // Tính điểm trên thang 10
+        const score10 = ((correctCount / questions.length) * 10).toFixed(1);
+        
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('progress-container').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('final-score').innerText = `${score10}/10`;
+        document.getElementById('stats-msg').innerText = `Bạn đã hoàn thành đúng ${correctCount}/${questions.length} câu hỏi.`;
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        // Pháo hoa lớn kết thúc
+        const duration = 5 * 1000;
+        const animationEnd = Date.now() + duration;
+        const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+        function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+        const interval = setInterval(function() {
+            const timeLeft = animationEnd - Date.now();
+            if (timeLeft <= 0) return clearInterval(interval);
+            const particleCount = 50 * (timeLeft / duration);
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+        }, 250);
+    }
+
+    function copyResult() {
+        let correctCount = 0;
+        userAnswers.forEach((ans, i) => { if (ans === questions[i].correct) correctCount++; });
+        const score10 = ((correctCount / questions.length) * 10).toFixed(1);
+
+        let detailText = "";
+        questions.forEach((q, i) => {
+            const labels = ['A', 'B', 'C', 'D'];
+            const userChoice = userAnswers[i] !== null ? labels[userAnswers[i]] + ". " + q.options[userAnswers[i]] : "Bỏ trống";
+            const correctChoice = labels[q.correct] + ". " + q.options[q.correct];
+            const status = userAnswers[i] === q.correct ? "✅" : "❌";
+            detailText += `Câu ${i+1}: ${q.q}\n- Con chọn: ${userChoice}\n- Đáp án đúng: ${correctChoice} ${status}\n\n`;
+        });
+
+        const resultText = `🌟 THÀNH TÍCH HỌC TẬP 🌟\n🏆 Điểm số: ${score10}/10\n✅ Số câu đúng: ${correctCount}/${questions.length}\n\n--- CHI TIẾT BÀI LÀM ---\n${detailText}`;
+
+        const el = document.createElement('textarea');
+        el.value = resultText;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+
+        const btn = event.target;
+        const oldText = btn.innerText;
+        btn.innerText = "✅ ĐÃ SAO CHÉP CHI TIẾT!";
+        btn.style.backgroundColor = "#059669";
+        setTimeout(() => {
+            btn.innerText = oldText;
+            btn.style.backgroundColor = "var(--success)";
+        }, 2000);
+    }
+
+    window.onload = renderQuiz;
+</script>
+</body>
+</html>
